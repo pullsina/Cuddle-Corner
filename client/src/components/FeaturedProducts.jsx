@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import ProductCard from "./ProductCard";
 import "./FeaturedProducts.css";
 
@@ -62,6 +63,13 @@ function FeaturedProducts() {
         {featuredProducts.map((product) => (
           <ProductCard product={product} key={product.id} />
         ))}
+      </div>
+
+      <div className="featured-products-footer">
+        <p>Want to see even more birthday-ready plush friends?</p>
+        <Link className="featured-products-link" to="/products">
+          View all plushies
+        </Link>
       </div>
     </section>
   );
