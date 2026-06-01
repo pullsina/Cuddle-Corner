@@ -11,11 +11,10 @@ function ProductCard({ product }) {
       <Link className="product-card-main" to={`/products/${product.id}`}>
         <ProductMedia
           product={product}
-          className="product-image"
           imageClassName="product-image-file"
           fallbackClassName="product-image-fallback"
         />
-
+<div className="product-info"></div>
         <p className="product-category">{product.category}</p>
 
         <h3>{product.name}</h3>

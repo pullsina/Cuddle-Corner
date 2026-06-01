@@ -1,15 +1,25 @@
 .product-card {
   position: relative;
-  min-height: 420px;
-  padding: 20px;
+  min-height: 470px;
+  padding: 24px;
 
   background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-primary);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-soft);
 
   display: flex;
   flex-direction: column;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-secondary);
+  box-shadow: 0 12px 24px var(--color-secondary);
 }
 
 .product-card-main {
@@ -17,24 +27,24 @@
   color: inherit;
 }
 
-.product-image {
-  height: 180px;
-  border-radius: 24px;
-  background-color: var(--color-bg);
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  font-size: 88px;
-  margin-bottom: 18px;
+.product-card:hover .product-image-file {
+  border-color: var(--color-secondary);
 }
 
 .product-image-file {
-  width: 100%;
-  height: 100%;
+  height: 300px;
+  width: auto;
+  max-width: 100%;
   object-fit: cover;
+  margin: 0 auto 18px;
+  padding: 0px;
+  border-radius: 12px;
+  border: 1px solid var(--color-primary);
+
   display: block;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
 }
 
 .product-image-fallback .product-media-emoji {
@@ -56,15 +66,13 @@
 }
 
 .product-description {
-  margin: 10px 0 0;
+  margin: 18px 0 18;
   color: var(--color-muted);
   font-size: 14px;
   line-height: 1.5;
 }
 
 .product-card-bottom {
-  margin-top: auto;
-
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -103,16 +111,27 @@
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.add-to-cart-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(61, 47, 47, 0.12);
 }
 
 @media (max-width: 520px) {
   .product-card {
     min-height: auto;
-    padding: 18px;
+    padding: 20px;
   }
 
   .product-image {
-    height: 190px;
+    height: 210px;
+    padding: 14px;
   }
 
   .product-image-fallback .product-media-emoji {
