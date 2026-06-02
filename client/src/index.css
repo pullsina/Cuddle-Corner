@@ -28,6 +28,12 @@ body {
   margin: 0;
   font-family: var(--font-main);
   background-color: var(--color-bg);
+  background-image:
+    linear-gradient(rgba(234, 221, 210, 0.7), rgba(234, 221, 210, 0.65)),
+    url("/images/backgrounds/site-background.webp");
+  background-position: top center;
+  background-repeat: repeat;
+  background-size: 1800px auto;
   color: var(--color-text);
 }
 
