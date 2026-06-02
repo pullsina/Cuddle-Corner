@@ -1,58 +1,67 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { CART_STORAGE_KEY, readStorage, writeStorage } from "../utils/storage";
 
 const CartContext = createContext();
 
 function CartProvider({ children }) {
-  const [cartItems, setCartItems] = useState([]);
+  const [cartItems, setCartItems] = useState(() => {
+    const storedCart = readStorage(CART_STORAGE_KEY, []);
+    return Array.isArray(storedCart) ? storedCart : [];
+  });
+
+  useEffect(() => {
+    writeStorage(CART_STORAGE_KEY, cartItems);
+  }, [cartItems]);
 
   function addToCart(product) {
-    const existingItem = cartItems.find((item) => item.id === product.id);
+    setCartItems((currentCartItems) => {
+      const existingItem = currentCartItems.find((item) => item.id === product.id);
 
-    if (existingItem) {
-      const updatedCart = cartItems.map((item) =>
-        item.id === product.id
-          ? { ...item, quantity: item.quantity + 1 }
-          : item
-      );
+      if (existingItem) {
+        return currentCartItems.map((item) =>
+          item.id === product.id
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
+      }
 
-      setCartItems(updatedCart);
-      return;
-    }
-
-    const newCartItem = {
-      ...product,
-      quantity: 1,
-    };
-
-    setCartItems([...cartItems, newCartItem]);
+      return [
+        ...currentCartItems,
+        {
+          ...product,
+          quantity: 1,
+        },
+      ];
+    });
   }
 
   function removeFromCart(productId) {
-    const updatedCart = cartItems.filter((item) => item.id !== productId);
-    setCartItems(updatedCart);
+    setCartItems((currentCartItems) =>
+      currentCartItems.filter((item) => item.id !== productId)
+    );
   }
 
   function increaseQuantity(productId) {
-    const updatedCart = cartItems.map((item) =>
-      item.id === productId
-        ? { ...item, quantity: item.quantity + 1 }
-        : item
+    setCartItems((currentCartItems) =>
+      currentCartItems.map((item) =>
+        item.id === productId
+          ? { ...item, quantity: item.quantity + 1 }
+          : item
+      )
     );
-
-    setCartItems(updatedCart);
   }
 
   function decreaseQuantity(productId) {
-    const updatedCart = cartItems
-      .map((item) =>
-        item.id === productId
-          ? { ...item, quantity: item.quantity - 1 }
-          : item
-      )
-      .filter((item) => item.quantity > 0);
-
-    setCartItems(updatedCart);
+    setCartItems((currentCartItems) =>
+      currentCartItems
+        .map((item) =>
+          item.id === productId
+            ? { ...item, quantity: item.quantity - 1 }
+            : item
+        )
+        .filter((item) => item.quantity > 0)
+    );
   }
 
   function clearCart() {

@@ -14,7 +14,6 @@ function ProductCard({ product }) {
           imageClassName="product-image-file"
           fallbackClassName="product-image-fallback"
         />
-<div className="product-info"></div>
         <p className="product-category">{product.category}</p>
 
         <h3>{product.name}</h3>

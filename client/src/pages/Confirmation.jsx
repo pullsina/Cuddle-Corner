@@ -1,9 +1,10 @@
 import { Link, useLocation } from "react-router-dom";
+import { LAST_ORDER_STORAGE_KEY, readStorage } from "../utils/storage";
 import "./Confirmation.css";
 
 function Confirmation() {
   const location = useLocation();
-  const order = location.state?.order;
+  const order = location.state?.order ?? readStorage(LAST_ORDER_STORAGE_KEY, null);
 
   if (!order) {
     return (
