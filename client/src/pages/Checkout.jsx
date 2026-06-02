@@ -1,17 +1,36 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
+import {
+  CHECKOUT_DRAFT_STORAGE_KEY,
+  LAST_ORDER_STORAGE_KEY,
+  readStorage,
+  writeStorage,
+} from "../utils/storage";
 import "./Checkout.css";
+
+const defaultFormData = {
+  name: "",
+  email: "",
+  phone: "",
+  paymentMethod: "",
+};
 
 function Checkout() {
   const { cartItems, cartTotal, clearCart } = useCart();
   const navigate = useNavigate();
 
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    paymentMethod: "",
+  const [formData, setFormData] = useState(() => {
+    const storedDraft = readStorage(CHECKOUT_DRAFT_STORAGE_KEY, defaultFormData);
+
+    if (!storedDraft || typeof storedDraft !== "object") {
+      return defaultFormData;
+    }
+
+    return {
+      ...defaultFormData,
+      ...storedDraft,
+    };
   });
 
   const [errors, setErrors] = useState({});
@@ -19,13 +38,24 @@ function Checkout() {
   const deliveryCost = cartTotal >= 399 ? 0 : 49;
   const finalTotal = cartTotal + deliveryCost;
 
+  useEffect(() => {
+    const hasDraftContent = Object.values(formData).some((value) => value.trim() !== "");
+
+    if (!hasDraftContent) {
+      writeStorage(CHECKOUT_DRAFT_STORAGE_KEY, null);
+      return;
+    }
+
+    writeStorage(CHECKOUT_DRAFT_STORAGE_KEY, formData);
+  }, [formData]);
+
   function handleChange(event) {
     const { name, value } = event.target;
 
-    setFormData({
-      ...formData,
+    setFormData((currentFormData) => ({
+      ...currentFormData,
       [name]: value,
-    });
+    }));
   }
 
   function validateForm() {
@@ -52,52 +82,55 @@ function Checkout() {
     return newErrors;
   }
 
-async function handleSubmit(event) {
-  event.preventDefault();
+  async function handleSubmit(event) {
+    event.preventDefault();
 
-  const validationErrors = validateForm();
-  setErrors(validationErrors);
+    const validationErrors = validateForm();
+    setErrors(validationErrors);
 
-  if (Object.keys(validationErrors).length > 0) {
-    return;
-  }
-
-  const order = {
-    customer: formData,
-    items: cartItems,
-    subtotal: cartTotal,
-    deliveryCost,
-    total: finalTotal,
-    createdAt: new Date().toISOString(),
-  };
-
-  try {
-    const response = await fetch("http://localhost:3001/orders", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(order),
-    });
-
-    if (!response.ok) {
-      throw new Error("Could not save order.");
+    if (Object.keys(validationErrors).length > 0) {
+      return;
     }
 
-    const savedOrder = await response.json();
+    const order = {
+      customer: formData,
+      items: cartItems,
+      subtotal: cartTotal,
+      deliveryCost,
+      total: finalTotal,
+      createdAt: new Date().toISOString(),
+    };
 
-    clearCart();
+    try {
+      const response = await fetch("http://localhost:3001/orders", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(order),
+      });
 
-    navigate("/confirmation", {
-      state: { order: savedOrder },
-    });
-  } catch (error) {
-    console.error(error);
-    setErrors({
-      submit: "Something went wrong. Please try again.",
-    });
+      if (!response.ok) {
+        throw new Error("Could not save order.");
+      }
+
+      const savedOrder = await response.json();
+
+      writeStorage(LAST_ORDER_STORAGE_KEY, savedOrder);
+      writeStorage(CHECKOUT_DRAFT_STORAGE_KEY, null);
+      setFormData(defaultFormData);
+      clearCart();
+
+      navigate("/confirmation", {
+        state: { order: savedOrder },
+      });
+    } catch (error) {
+      console.error(error);
+      setErrors({
+        submit: "Something went wrong. Please try again.",
+      });
+    }
   }
-}
 
   if (cartItems.length === 0) {
     return (
