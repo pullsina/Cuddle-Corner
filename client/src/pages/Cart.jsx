@@ -46,16 +46,29 @@ function Cart() {
 
             return (
               <article className="cart-item" key={item.id}>
-                <ProductMedia
-                  product={item}
-                  className="cart-item-image"
-                  imageClassName="cart-item-image-file"
-                  fallbackClassName="cart-item-image-fallback"
-                />
+                <Link
+                  to={`/products/${item.id}`}
+                  className="cart-item-image-link"
+                  aria-label={`View ${item.name}`}
+                >
+                  <ProductMedia
+                    product={item}
+                    className="cart-item-image"
+                    imageClassName="cart-item-image-file"
+                    fallbackClassName="cart-item-image-fallback"
+                  />
+                </Link>
 
                 <div className="cart-item-info">
                   <p className="cart-item-category">{item.category}</p>
-                  <h2>{item.name}</h2>
+                  <h2>
+                    <Link
+                      to={`/products/${item.id}`}
+                      className="cart-item-name-link"
+                    >
+                      {item.name}
+                    </Link>
+                  </h2>
 
                   <div className="cart-item-price-stack">
                     {pricing.hasDiscount && (
