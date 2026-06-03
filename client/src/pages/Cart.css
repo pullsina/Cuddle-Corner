@@ -78,6 +78,16 @@
   font-size: 48px;
 }
 
+.cart-item-image-link {
+  display: block;
+  border-radius: 24px;
+  transition: transform 0.2s ease;
+}
+
+.cart-item-image-link:hover {
+  transform: translateY(-2px);
+}
+
 .cart-item-image-file {
   width: 100%;
   height: 100%;
@@ -94,6 +104,16 @@
   margin: 4px 0 8px;
   font-size: 20px;
   color: var(--color-text);
+}
+
+.cart-item-name-link {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.cart-item-name-link:hover {
+  color: var(--color-primary);
 }
 
 .cart-item-info p {
