@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
+import { formatPrice, getPriceSummary } from "../utils/pricing";
 import { LAST_ORDER_STORAGE_KEY, readStorage } from "../utils/storage";
 import "./Confirmation.css";
 
@@ -22,6 +23,15 @@ function Confirmation() {
       </div>
     );
   }
+
+  const orderOriginalSubtotal =
+    order.originalSubtotal ??
+    order.items.reduce(
+      (total, item) => total + getPriceSummary(item).originalLinePrice,
+      0
+    );
+  const orderSavingsTotal =
+    order.savingsTotal ?? Math.max(0, orderOriginalSubtotal - order.subtotal);
 
   return (
     <div className="confirmation-page">
@@ -54,31 +64,56 @@ function Confirmation() {
           <h2>Order summary</h2>
 
           <div className="confirmation-items">
-            {order.items.map((item) => (
-              <div className="confirmation-item" key={item.id}>
-                <span>
-                  {item.name} × {item.quantity}
-                </span>
-                <span>{item.price * item.quantity} kr</span>
-              </div>
-            ))}
+            {order.items.map((item) => {
+              const pricing = getPriceSummary(item);
+
+              return (
+                <div className="confirmation-item" key={item.id}>
+                  <span>
+                    {item.name} x {item.quantity}
+                  </span>
+
+                  <span className="confirmation-item-prices">
+                    {pricing.hasDiscount && (
+                      <span className="confirmation-item-price-original">
+                        {formatPrice(pricing.originalLinePrice)}
+                      </span>
+                    )}
+
+                    <span>{formatPrice(pricing.discountedLinePrice)}</span>
+                  </span>
+                </div>
+              );
+            })}
           </div>
 
           <div className="confirmation-row">
+            <span>Items</span>
+            <span>{formatPrice(orderOriginalSubtotal)}</span>
+          </div>
+
+          {orderSavingsTotal > 0 && (
+            <div className="confirmation-row confirmation-savings">
+              <span>Birthday discount</span>
+              <span>{formatPrice(-orderSavingsTotal)}</span>
+            </div>
+          )}
+
+          <div className="confirmation-row">
             <span>Subtotal</span>
-            <span>{order.subtotal} kr</span>
+            <span>{formatPrice(order.subtotal)}</span>
           </div>
 
           <div className="confirmation-row">
             <span>Delivery</span>
             <span>
-              {order.deliveryCost === 0 ? "Free" : `${order.deliveryCost} kr`}
+              {order.deliveryCost === 0 ? "Free" : formatPrice(order.deliveryCost)}
             </span>
           </div>
 
           <div className="confirmation-total">
             <span>Total</span>
-            <span>{order.total} kr</span>
+            <span>{formatPrice(order.total)}</span>
           </div>
         </div>
 

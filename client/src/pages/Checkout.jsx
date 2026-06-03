@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
+import { formatPrice, getPriceSummary } from "../utils/pricing";
 import {
   CHECKOUT_DRAFT_STORAGE_KEY,
   LAST_ORDER_STORAGE_KEY,
@@ -17,7 +18,8 @@ const defaultFormData = {
 };
 
 function Checkout() {
-  const { cartItems, cartTotal, clearCart } = useCart();
+  const { cartItems, cartOriginalTotal, cartSavingsTotal, cartTotal, clearCart } =
+    useCart();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState(() => {
@@ -39,7 +41,9 @@ function Checkout() {
   const finalTotal = cartTotal + deliveryCost;
 
   useEffect(() => {
-    const hasDraftContent = Object.values(formData).some((value) => value.trim() !== "");
+    const hasDraftContent = Object.values(formData).some(
+      (value) => value.trim() !== ""
+    );
 
     if (!hasDraftContent) {
       writeStorage(CHECKOUT_DRAFT_STORAGE_KEY, null);
@@ -95,7 +99,9 @@ function Checkout() {
     const order = {
       customer: formData,
       items: cartItems,
+      originalSubtotal: cartOriginalTotal,
       subtotal: cartTotal,
+      savingsTotal: cartSavingsTotal,
       deliveryCost,
       total: finalTotal,
       createdAt: new Date().toISOString(),
@@ -240,29 +246,54 @@ function Checkout() {
           <h2>Order summary</h2>
 
           <div className="checkout-items">
-            {cartItems.map((item) => (
-              <div className="checkout-item" key={item.id}>
-                <span>
-                  {item.name} × {item.quantity}
-                </span>
-                <span>{item.price * item.quantity} kr</span>
-              </div>
-            ))}
+            {cartItems.map((item) => {
+              const pricing = getPriceSummary(item);
+
+              return (
+                <div className="checkout-item" key={item.id}>
+                  <span>
+                    {item.name} x {item.quantity}
+                  </span>
+
+                  <span className="checkout-item-prices">
+                    {pricing.hasDiscount && (
+                      <span className="checkout-item-price-original">
+                        {formatPrice(pricing.originalLinePrice)}
+                      </span>
+                    )}
+
+                    <span>{formatPrice(pricing.discountedLinePrice)}</span>
+                  </span>
+                </div>
+              );
+            })}
           </div>
 
           <div className="summary-row">
+            <span>Items</span>
+            <span>{formatPrice(cartOriginalTotal)}</span>
+          </div>
+
+          {cartSavingsTotal > 0 && (
+            <div className="summary-row summary-savings">
+              <span>Birthday discount</span>
+              <span>{formatPrice(-cartSavingsTotal)}</span>
+            </div>
+          )}
+
+          <div className="summary-row">
             <span>Subtotal</span>
-            <span>{cartTotal} kr</span>
+            <span>{formatPrice(cartTotal)}</span>
           </div>
 
           <div className="summary-row">
             <span>Delivery</span>
-            <span>{deliveryCost === 0 ? "Free" : `${deliveryCost} kr`}</span>
+            <span>{deliveryCost === 0 ? "Free" : formatPrice(deliveryCost)}</span>
           </div>
 
           <div className="summary-total">
             <span>Total</span>
-            <span>{finalTotal} kr</span>
+            <span>{formatPrice(finalTotal)}</span>
           </div>
         </aside>
       </section>

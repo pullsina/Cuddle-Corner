@@ -142,10 +142,43 @@
   background-color: rgba(168, 201, 184, 0.35);
 }
 
+.detail-price-block {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.detail-price-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.detail-price-original {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: line-through;
+}
+
 .detail-price {
-  margin: 28px 0 0;
+  margin: 0;
   color: var(--color-text);
   font-size: 40px;
+  font-weight: 800;
+}
+
+.detail-discount-badge {
+  min-height: 34px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  background-color: rgba(217, 139, 161, 0.18);
+  color: var(--color-primary);
   font-weight: 800;
 }
 

@@ -76,6 +76,25 @@
   margin-top: 16px;
 }
 
+.confirmation-item-prices {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.confirmation-item-price-original {
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: line-through;
+}
+
+.confirmation-savings {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
 .confirmation-total {
   margin-top: 18px;
   padding-top: 18px;

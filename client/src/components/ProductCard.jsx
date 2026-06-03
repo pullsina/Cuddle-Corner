@@ -1,10 +1,12 @@
 import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import ProductMedia from "./ProductMedia";
+import { formatPrice, getPriceSummary } from "../utils/pricing";
 import "./ProductCard.css";
 
 function ProductCard({ product }) {
   const { addToCart } = useCart();
+  const pricing = getPriceSummary(product);
 
   return (
     <article className="product-card">
@@ -23,7 +25,26 @@ function ProductCard({ product }) {
 
       <div className="product-card-bottom">
         <div className="product-card-meta">
-          <p className="product-price">{product.price} kr</p>
+          <div className="product-price-block">
+            {pricing.hasDiscount && (
+              <p className="product-price-original">
+                {formatPrice(pricing.originalUnitPrice)}
+              </p>
+            )}
+
+            <div className="product-price-row">
+              <p className="product-price">
+                {formatPrice(pricing.discountedUnitPrice)}
+              </p>
+
+              {pricing.hasDiscount && (
+                <span className="product-discount-badge">
+                  {pricing.discountPercent}% off
+                </span>
+              )}
+            </div>
+          </div>
+
           <Link className="product-details-link" to={`/products/${product.id}`}>
             View details
           </Link>

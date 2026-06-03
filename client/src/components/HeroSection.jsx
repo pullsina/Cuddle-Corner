@@ -16,6 +16,8 @@ const birthdaySlides = [
     heroImage: "/images/hero/milo-birthday-bear-cutout.webp",
     slideTitle: "A bear hug for the birthday star",
     slideDescription: "Soft, sweet and ready to celebrate.",
+    isBirthday: true,
+    discountPercent: 20,
   },
   {
     id: "2",
@@ -29,6 +31,8 @@ const birthdaySlides = [
     heroImage: "/images/hero/luna-party-bunny-cutout.webp",
     slideTitle: "Hop into birthday magic",
     slideDescription: "A cuddly bunny for wishes, giggles and cake.",
+    isBirthday: true,
+    discountPercent: 20,
   },
   {
     id: "1",
@@ -42,6 +46,8 @@ const birthdaySlides = [
     heroImage: "/images/hero/leo-celebration-lion-cutout.webp",
     slideTitle: "The party animal we all deserve",
     slideDescription: "A gentle lion with a big heart and birthday spirit.",
+    isBirthday: true,
+    discountPercent: 20,
   },
 ];
 

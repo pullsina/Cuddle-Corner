@@ -1,13 +1,16 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useEffect, useState } from "react";
 import { CART_STORAGE_KEY, readStorage, writeStorage } from "../utils/storage";
+import { getPriceSummary, hydrateDiscountProduct } from "../utils/pricing";
 
 const CartContext = createContext();
 
 function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState(() => {
     const storedCart = readStorage(CART_STORAGE_KEY, []);
-    return Array.isArray(storedCart) ? storedCart : [];
+    return Array.isArray(storedCart)
+      ? storedCart.map((item) => hydrateDiscountProduct(item))
+      : [];
   });
 
   useEffect(() => {
@@ -15,12 +18,16 @@ function CartProvider({ children }) {
   }, [cartItems]);
 
   function addToCart(product) {
+    const normalizedProduct = hydrateDiscountProduct(product);
+
     setCartItems((currentCartItems) => {
-      const existingItem = currentCartItems.find((item) => item.id === product.id);
+      const existingItem = currentCartItems.find(
+        (item) => item.id === normalizedProduct.id
+      );
 
       if (existingItem) {
         return currentCartItems.map((item) =>
-          item.id === product.id
+          item.id === normalizedProduct.id
             ? { ...item, quantity: item.quantity + 1 }
             : item
         );
@@ -29,7 +36,7 @@ function CartProvider({ children }) {
       return [
         ...currentCartItems,
         {
-          ...product,
+          ...normalizedProduct,
           quantity: 1,
         },
       ];
@@ -69,10 +76,15 @@ function CartProvider({ children }) {
   }
 
   const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0);
-  const cartTotal = cartItems.reduce(
-    (total, item) => total + item.price * item.quantity,
+  const cartOriginalTotal = cartItems.reduce(
+    (total, item) => total + getPriceSummary(item).originalLinePrice,
     0
   );
+  const cartTotal = cartItems.reduce(
+    (total, item) => total + getPriceSummary(item).discountedLinePrice,
+    0
+  );
+  const cartSavingsTotal = cartOriginalTotal - cartTotal;
 
   const value = {
     cartItems,
@@ -82,7 +94,9 @@ function CartProvider({ children }) {
     decreaseQuantity,
     clearCart,
     cartCount,
+    cartOriginalTotal,
     cartTotal,
+    cartSavingsTotal,
   };
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
