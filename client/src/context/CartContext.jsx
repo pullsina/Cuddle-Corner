@@ -12,6 +12,7 @@ function CartProvider({ children }) {
       ? storedCart.map((item) => hydrateDiscountProduct(item))
       : [];
   });
+  const [cartToast, setCartToast] = useState(null);
 
   useEffect(() => {
     writeStorage(CART_STORAGE_KEY, cartItems);
@@ -19,6 +20,10 @@ function CartProvider({ children }) {
 
   function addToCart(product) {
     const normalizedProduct = hydrateDiscountProduct(product);
+    setCartToast({
+      id: Date.now(),
+      productName: normalizedProduct.name,
+    });
 
     setCartItems((currentCartItems) => {
       const existingItem = currentCartItems.find(
@@ -75,6 +80,10 @@ function CartProvider({ children }) {
     setCartItems([]);
   }
 
+  function dismissCartToast() {
+    setCartToast(null);
+  }
+
   const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0);
   const cartOriginalTotal = cartItems.reduce(
     (total, item) => total + getPriceSummary(item).originalLinePrice,
@@ -97,6 +106,8 @@ function CartProvider({ children }) {
     cartOriginalTotal,
     cartTotal,
     cartSavingsTotal,
+    cartToast,
+    dismissCartToast,
   };
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

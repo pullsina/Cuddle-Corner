@@ -11,11 +11,13 @@ import AboutUs from "./pages/AboutUs";
 import MyAccount from "./pages/MyAccount";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import CartToast from "./components/CartToast";
 
 function App() {
   return (
     <div>
       <Header />
+      <CartToast />
 
       <Routes>
         <Route path="/" element={<Home />} />
