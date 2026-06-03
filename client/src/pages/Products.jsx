@@ -93,7 +93,6 @@ function Products() {
   return (
     <div className="products-page">
       <section className="products-hero">
-        <p className="products-kicker">All plushies</p>
         <h1>Find your new cuddly friend</h1>
         <p>
           Explore soft plush toys for birthdays, gifts and everyday cuddles.
