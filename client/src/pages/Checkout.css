@@ -176,6 +176,25 @@
   font-weight: 800;
 }
 
+.checkout-item-prices {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.checkout-item-price-original {
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: line-through;
+}
+
+.summary-savings {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
 @media (max-width: 900px) {
   .checkout-layout {
     grid-template-columns: 1fr;

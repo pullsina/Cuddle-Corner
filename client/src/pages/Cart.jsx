@@ -1,16 +1,21 @@
 import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import ProductMedia from "../components/ProductMedia";
+import { formatPrice, getPriceSummary } from "../utils/pricing";
 import "./Cart.css";
 
 function Cart() {
   const {
     cartItems,
+    cartOriginalTotal,
+    cartSavingsTotal,
     cartTotal,
     removeFromCart,
     increaseQuantity,
     decreaseQuantity,
   } = useCart();
+  const deliveryCost = cartTotal >= 399 ? 0 : 49;
+  const finalTotal = cartTotal + deliveryCost;
 
   if (cartItems.length === 0) {
     return (
@@ -36,55 +41,89 @@ function Cart() {
 
       <section className="cart-layout">
         <div className="cart-items">
-          {cartItems.map((item) => (
-            <article className="cart-item" key={item.id}>
-              <ProductMedia
-                product={item}
-                className="cart-item-image"
-                imageClassName="cart-item-image-file"
-                fallbackClassName="cart-item-image-fallback"
-              />
+          {cartItems.map((item) => {
+            const pricing = getPriceSummary(item);
 
-              <div className="cart-item-info">
-                <p className="cart-item-category">{item.category}</p>
-                <h2>{item.name}</h2>
-                <p>{item.price} kr</p>
-              </div>
+            return (
+              <article className="cart-item" key={item.id}>
+                <ProductMedia
+                  product={item}
+                  className="cart-item-image"
+                  imageClassName="cart-item-image-file"
+                  fallbackClassName="cart-item-image-fallback"
+                />
 
-              <div className="quantity-controls">
-                <button onClick={() => decreaseQuantity(item.id)}>-</button>
-                <span>{item.quantity}</span>
-                <button onClick={() => increaseQuantity(item.id)}>+</button>
-              </div>
+                <div className="cart-item-info">
+                  <p className="cart-item-category">{item.category}</p>
+                  <h2>{item.name}</h2>
 
-              <p className="cart-item-total">{item.price * item.quantity} kr</p>
+                  <div className="cart-item-price-stack">
+                    {pricing.hasDiscount && (
+                      <span className="cart-item-price-original">
+                        {formatPrice(pricing.originalUnitPrice)}
+                      </span>
+                    )}
 
-              <button
-                className="remove-button"
-                onClick={() => removeFromCart(item.id)}
-              >
-                Remove
-              </button>
-            </article>
-          ))}
+                    <span className="cart-item-price-current">
+                      {formatPrice(pricing.discountedUnitPrice)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="quantity-controls">
+                  <button onClick={() => decreaseQuantity(item.id)}>-</button>
+                  <span>{item.quantity}</span>
+                  <button onClick={() => increaseQuantity(item.id)}>+</button>
+                </div>
+
+                <p className="cart-item-total">
+                  {pricing.hasDiscount && (
+                    <span className="cart-item-total-original">
+                      {formatPrice(pricing.originalLinePrice)}
+                    </span>
+                  )}
+                  <span>{formatPrice(pricing.discountedLinePrice)}</span>
+                </p>
+
+                <button
+                  className="remove-button"
+                  onClick={() => removeFromCart(item.id)}
+                >
+                  Remove
+                </button>
+              </article>
+            );
+          })}
         </div>
 
         <aside className="cart-summary">
           <h2>Order summary</h2>
 
           <div className="summary-row">
+            <span>Items</span>
+            <span>{formatPrice(cartOriginalTotal)}</span>
+          </div>
+
+          {cartSavingsTotal > 0 && (
+            <div className="summary-row summary-savings">
+              <span>Birthday discount</span>
+              <span>{formatPrice(-cartSavingsTotal)}</span>
+            </div>
+          )}
+
+          <div className="summary-row">
             <span>Subtotal</span>
-            <span>{cartTotal} kr</span>
+            <span>{formatPrice(cartTotal)}</span>
           </div>
 
           <div className="summary-row">
             <span>Delivery</span>
-            <span>{cartTotal >= 399 ? "Free" : "49 kr"}</span>
+            <span>{deliveryCost === 0 ? "Free" : formatPrice(deliveryCost)}</span>
           </div>
 
           <div className="summary-total">
             <span>Total</span>
-            <span>{cartTotal >= 399 ? cartTotal : cartTotal + 49} kr</span>
+            <span>{formatPrice(finalTotal)}</span>
           </div>
 
           <Link to="/checkout" className="checkout-button">

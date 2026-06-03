@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import ProductMedia from "../components/ProductMedia";
+import { formatPrice, getPriceSummary } from "../utils/pricing";
 import "./ProductDetail.css";
 
 function ProductDetail() {
@@ -68,6 +69,7 @@ function ProductDetail() {
     Boolean
   );
   const activeImage = selectedImage || galleryImages[0] || "";
+  const pricing = getPriceSummary(product);
 
   return (
     <div className="product-detail-page">
@@ -125,7 +127,25 @@ function ProductDetail() {
             </span>
           </div>
 
-          <p className="detail-price">{product.price} kr</p>
+          <div className="detail-price-block">
+            {pricing.hasDiscount && (
+              <p className="detail-price-original">
+                {formatPrice(pricing.originalUnitPrice)}
+              </p>
+            )}
+
+            <div className="detail-price-row">
+              <p className="detail-price">
+                {formatPrice(pricing.discountedUnitPrice)}
+              </p>
+
+              {pricing.hasDiscount && (
+                <span className="detail-discount-badge">
+                  {pricing.discountPercent}% off
+                </span>
+              )}
+            </div>
+          </div>
 
           <button
             className="detail-add-to-cart"
