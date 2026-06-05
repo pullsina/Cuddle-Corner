@@ -5,8 +5,13 @@ import "./Confirmation.css";
 
 function Confirmation() {
   const location = useLocation();
+
+  // Jag läser först ordern från router state (när man kommer direkt från checkout),
+  // men om användaren refreshar sidan finns state inte kvar.
+  // Därför använder jag localStorage som backup.
   const order = location.state?.order ?? readStorage(LAST_ORDER_STORAGE_KEY, null);
 
+  // Om ingen order hittas visas ett felmeddelande.
   if (!order) {
     return (
       <div className="confirmation-page">
@@ -24,12 +29,15 @@ function Confirmation() {
     );
   }
 
+  // Äldre sparade ordrar kan sakna rabattfält eftersom logiken uppdaterats.
+  // Därför räknar jag om originalpris och rabatt om de saknas.
   const orderOriginalSubtotal =
     order.originalSubtotal ??
     order.items.reduce(
       (total, item) => total + getPriceSummary(item).originalLinePrice,
       0
     );
+
   const orderSavingsTotal =
     order.savingsTotal ?? Math.max(0, orderOriginalSubtotal - order.subtotal);
 
@@ -44,6 +52,7 @@ function Confirmation() {
           Your cuddly friends are getting ready for their new home.
         </p>
 
+        {/* Kunduppgifter */}
         <div className="confirmation-details">
           <h2>Customer details</h2>
           <p>
@@ -60,6 +69,7 @@ function Confirmation() {
           </p>
         </div>
 
+        {/* Orderöversikt */}
         <div className="confirmation-details">
           <h2>Order summary</h2>
 
@@ -74,12 +84,14 @@ function Confirmation() {
                   </span>
 
                   <span className="confirmation-item-prices">
+                    {/* Visa originalpris om produkten hade rabatt */}
                     {pricing.hasDiscount && (
                       <span className="confirmation-item-price-original">
                         {formatPrice(pricing.originalLinePrice)}
                       </span>
                     )}
 
+                    {/* Visa pris efter rabatt */}
                     <span>{formatPrice(pricing.discountedLinePrice)}</span>
                   </span>
                 </div>
@@ -92,6 +104,7 @@ function Confirmation() {
             <span>{formatPrice(orderOriginalSubtotal)}</span>
           </div>
 
+          {/* Visa rabatt om det finns någon */}
           {orderSavingsTotal > 0 && (
             <div className="confirmation-row confirmation-savings">
               <span>Birthday discount</span>
@@ -117,6 +130,7 @@ function Confirmation() {
           </div>
         </div>
 
+        {/* Länk tillbaka till shoppen */}
         <Link to="/products" className="confirmation-button">
           Back to shop
         </Link>

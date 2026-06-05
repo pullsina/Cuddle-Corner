@@ -18,41 +18,54 @@ const defaultFormData = {
 };
 
 function Checkout() {
+  // Hämtar allt från kundvagnen som behövs för sammanfattningen.
   const { cartItems, cartOriginalTotal, cartSavingsTotal, cartTotal, clearCart } =
     useCart();
+
   const navigate = useNavigate();
 
+  // Laddar ett sparat utkast från localStorage så att formuläret inte nollställs vid refresh.
   const [formData, setFormData] = useState(() => {
     const storedDraft = readStorage(CHECKOUT_DRAFT_STORAGE_KEY, defaultFormData);
 
+    // Om utkastet är trasigt eller saknas → använd default.
     if (!storedDraft || typeof storedDraft !== "object") {
       return defaultFormData;
     }
 
+    // Slår ihop defaultvärden och sparat utkast.
     return {
       ...defaultFormData,
       ...storedDraft,
     };
   });
 
+  // Sparar valideringsfel för att kunna visa dem under fälten.
   const [errors, setErrors] = useState({});
 
+  // Fri frakt över 399 kr.
   const deliveryCost = cartTotal >= 399 ? 0 : 49;
+
+  // Slutlig totalsumma.
   const finalTotal = cartTotal + deliveryCost;
 
+  // Sparar formuläret i localStorage varje gång användaren skriver något.
   useEffect(() => {
     const hasDraftContent = Object.values(formData).some(
       (value) => value.trim() !== ""
     );
 
+    // Om formuläret är helt tomt → rensa utkastet.
     if (!hasDraftContent) {
       writeStorage(CHECKOUT_DRAFT_STORAGE_KEY, null);
       return;
     }
 
+    // Annars spara det som ett utkast.
     writeStorage(CHECKOUT_DRAFT_STORAGE_KEY, formData);
   }, [formData]);
 
+  // Uppdaterar formulärfält när användaren skriver.
   function handleChange(event) {
     const { name, value } = event.target;
 
@@ -62,6 +75,7 @@ function Checkout() {
     }));
   }
 
+  // Enkel validering av formuläret.
   function validateForm() {
     const newErrors = {};
 
@@ -86,16 +100,19 @@ function Checkout() {
     return newErrors;
   }
 
+  // När användaren skickar formuläret skapas en order.
   async function handleSubmit(event) {
     event.preventDefault();
 
     const validationErrors = validateForm();
     setErrors(validationErrors);
 
+    // Stoppa om det finns valideringsfel.
     if (Object.keys(validationErrors).length > 0) {
       return;
     }
 
+    // Orderobjektet som skickas till backend och visas på confirmation-sidan.
     const order = {
       customer: formData,
       items: cartItems,
@@ -122,11 +139,16 @@ function Checkout() {
 
       const savedOrder = await response.json();
 
+      // När ordern sparats:
+      // - spara den som senaste order
+      // - rensa utkastet
+      // - töm kundvagnen
       writeStorage(LAST_ORDER_STORAGE_KEY, savedOrder);
       writeStorage(CHECKOUT_DRAFT_STORAGE_KEY, null);
       setFormData(defaultFormData);
       clearCart();
 
+      // Skicka användaren till confirmation-sidan.
       navigate("/confirmation", {
         state: { order: savedOrder },
       });
@@ -138,6 +160,7 @@ function Checkout() {
     }
   }
 
+  // Om kundvagnen är tom → visa tom checkout-sida.
   if (cartItems.length === 0) {
     return (
       <div className="checkout-page">
@@ -154,6 +177,7 @@ function Checkout() {
 
   return (
     <div className="checkout-page">
+      {/* Sidhuvud */}
       <section className="checkout-header">
         <p className="checkout-kicker">Checkout</p>
         <h1>Complete your order</h1>
@@ -161,9 +185,11 @@ function Checkout() {
       </section>
 
       <section className="checkout-layout">
+        {/* Formulär för kunduppgifter */}
         <form className="checkout-form" onSubmit={handleSubmit}>
           <h2>Customer details</h2>
 
+          {/* Namn */}
           <div className="form-group">
             <label htmlFor="name">Name</label>
             <input
@@ -177,6 +203,7 @@ function Checkout() {
             {errors.name && <p className="form-error">{errors.name}</p>}
           </div>
 
+          {/* Email */}
           <div className="form-group">
             <label htmlFor="email">Email</label>
             <input
@@ -190,6 +217,7 @@ function Checkout() {
             {errors.email && <p className="form-error">{errors.email}</p>}
           </div>
 
+          {/* Telefon */}
           <div className="form-group">
             <label htmlFor="phone">Phone</label>
             <input
@@ -203,6 +231,7 @@ function Checkout() {
             {errors.phone && <p className="form-error">{errors.phone}</p>}
           </div>
 
+          {/* Betalningsmetod */}
           <div className="form-group">
             <span className="payment-label">Payment method</span>
 
@@ -235,6 +264,7 @@ function Checkout() {
             )}
           </div>
 
+          {/* Fel vid submit */}
           {errors.submit && <p className="form-error">{errors.submit}</p>}
 
           <button className="place-order-button" type="submit">
@@ -242,6 +272,7 @@ function Checkout() {
           </button>
         </form>
 
+        {/* Orderöversikt */}
         <aside className="checkout-summary">
           <h2>Order summary</h2>
 

@@ -17,8 +17,10 @@ function App() {
   return (
     <div>
       <Header />
+      {/* Den här lilla feedbacken visas oavsett var användaren lägger till en produkt. */}
       <CartToast />
 
+      {/* Här styr React Router hela e-handelsflödet utan att sidan laddas om helt. */}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/products" element={<Products />} />

@@ -8,37 +8,50 @@ import heartIcon from "../assets/icons/heart-icon.svg";
 import searchIcon from "../assets/icons/search-icon.svg";
 import "./Header.css";
 
+// Länkarna som visas i huvudmenyn (desktop och mobil).
 const primaryLinks = [
   { to: "/products", label: "Products" },
   { to: "/about", label: "About Us" },
 ];
 
+// Länkarna som visas som ikoner (favoriter, konto, kundvagn).
 const secondaryLinks = [
   { to: "/favorites", label: "Favorites", icon: heartIcon },
   { to: "/account", label: "My Account", icon: accountIcon },
   { to: "/cart", label: "My Cart", icon: cartIcon },
 ];
 
+// location och navigate används för att läsa och ändra URL:en.
+// isMenuOpen styr om mobilmenyn är öppen eller stängd.
 function Header() {
   const { cartCount } = useCart();
   const location = useLocation();
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  // Om användaren redan är på /products hämtas söktermen från URL:en
+  // så att sökfältet alltid visar rätt värde.
   const currentSearchTerm =
     location.pathname === "/products"
       ? new URLSearchParams(location.search).get("search") ?? ""
       : "";
+
+  // Den här key gör att sökfältet uppdateras när URLs query-parametrar ändras.
+  // Det håller sökfältet och URL:en synkade.
   const searchFieldKey =
     location.pathname === "/products" ? location.search || "products" : location.pathname;
 
+  // Öppnar eller stänger mobilmenyn.
   function toggleMenu() {
     setIsMenuOpen((currentValue) => !currentValue);
   }
 
+  // Stänger mobilmenyn när man klickar på en länk.
   function closeMenu() {
     setIsMenuOpen(false);
   }
 
+  // När användaren skickar sökformuläret uppdateras URL:en med söktermen.
   function handleSearchSubmit(event) {
     event.preventDefault();
 
@@ -46,6 +59,8 @@ function Header() {
     const rawSearchTerm = formData.get("search");
     const trimmedSearchTerm =
       typeof rawSearchTerm === "string" ? rawSearchTerm.trim() : "";
+
+    // Behåller befintliga query-parametrar så att kategori-filter och sökning fungerar ihop.
     const nextSearchParams =
       location.pathname === "/products"
         ? new URLSearchParams(location.search)
@@ -58,10 +73,13 @@ function Header() {
     }
 
     const nextQuery = nextSearchParams.toString();
+
+    // Oavsett var man söker ifrån skickas man till produktsidan.
     navigate(nextQuery ? `/products?${nextQuery}` : "/products");
     closeMenu();
   }
 
+  // Gör så att Enter-tangenten skickar formuläret på samma sätt på mobil och desktop.
   function handleSearchKeyDown(event) {
     if (event.key !== "Enter") {
       return;
@@ -73,6 +91,7 @@ function Header() {
 
   return (
     <header className="site-header">
+      {/* Översta raden med små informationsmeddelanden */}
       <div className="header-top">
         <p className="header-top-item">
           <img
@@ -96,6 +115,7 @@ function Header() {
       </div>
 
       <div className="header-main">
+        {/* Logotyp för desktop */}
         <NavLink
           to="/"
           end
@@ -106,6 +126,7 @@ function Header() {
           <img src="/images/brand/bear-only.svg" alt="" className="brand-bear" />
         </NavLink>
 
+        {/* Logotyp för mobil */}
         <NavLink
           to="/"
           end
@@ -120,6 +141,7 @@ function Header() {
           />
         </NavLink>
 
+        {/* Mobilens kundvagn + menyknapp */}
         <div className="header-mobile-actions">
           <NavLink
             to="/cart"
@@ -136,6 +158,7 @@ function Header() {
             <span className="cart-count">{cartCount}</span>
           </NavLink>
 
+          {/* Hamburger-menyn för mobil */}
           <button
             type="button"
             className={`menu-toggle ${isMenuOpen ? "open" : ""}`.trim()}
@@ -153,12 +176,14 @@ function Header() {
           </button>
         </div>
 
+        {/* Huvudnavigationen */}
         <nav
           id="site-navigation"
           className={`navbar ${isMenuOpen ? "menu-open" : ""}`.trim()}
           aria-label="Primary navigation"
         >
           <div className="navbar-primary">
+            {/* Textlogotyp för desktop */}
             <NavLink
               to="/"
               end
@@ -169,6 +194,7 @@ function Header() {
               <span className="desktop-wordmark-text">Cuddle Corner</span>
             </NavLink>
 
+            {/* Huvudlänkarna */}
             <div className="nav-links">
               {primaryLinks.map((link) => (
                 <NavLink key={link.to} to={link.to} onClick={closeMenu}>
@@ -178,6 +204,7 @@ function Header() {
             </div>
           </div>
 
+          {/* Sökfältet som används både på desktop och mobil */}
           <form
             key={searchFieldKey}
             className="header-search-form"
@@ -208,6 +235,7 @@ function Header() {
             />
           </form>
 
+          {/* Ikonlänkarna (favoriter, konto, kundvagn) */}
           <div className="nav-actions">
             {secondaryLinks.map((link) => (
               <NavLink

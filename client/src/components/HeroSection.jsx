@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import "./HeroSection.css";
 
+// En lista med alla slides som visas i hero-karusellen.
+// Varje slide representerar en födelsedagsprodukt med bild, text och rabatt.
 const birthdaySlides = [
   {
     id: "3",
@@ -53,12 +55,17 @@ const birthdaySlides = [
 
 function HeroSection() {
   const { addToCart } = useCart();
+  // Vilken slide som visas just nu.
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+  // Styr fade-in/fade-out animationen när slide byts.
   const [isSlideVisible, setIsSlideVisible] = useState(true);
+  // Refs för att hålla koll på timers och animation frames så att de kan rensas när komponenten unmountas eller när slide byts manuellt.
   const slideSwapTimeoutRef = useRef(null);
   const slideRevealFrameRef = useRef(null);
+  // Den aktiva sliden baseras på activeSlideIndex.
   const activeSlide = birthdaySlides[activeSlideIndex];
 
+  // En funktion som rensar timers och animation frames för slide-transitionen.
   const clearSlideTransition = useCallback(() => {
     if (slideSwapTimeoutRef.current) {
       window.clearTimeout(slideSwapTimeoutRef.current);
@@ -71,27 +78,31 @@ function HeroSection() {
     }
   }, []);
 
+  // Byter slide med en liten fade-out → byte → fade-in animation.
   const changeSlide = useCallback((nextIndex) => {
     if (nextIndex === activeSlideIndex) {
-      return;
+      return; // Om man klickar på samma slide händer inget.
     }
 
     clearSlideTransition();
     setIsSlideVisible(false);
 
+    // Efter en kort timeout byts sliden och fade-in animationen startar.
     slideSwapTimeoutRef.current = window.setTimeout(() => {
       setActiveSlideIndex(nextIndex);
       slideSwapTimeoutRef.current = null;
 
+      // Använder två animation frames för att säkerställa att "isSlideVisible" ändras i en separat frame efter att sliden bytts, så att CSS-transitionen triggas korrekt.
       slideRevealFrameRef.current = window.requestAnimationFrame(() => {
         slideRevealFrameRef.current = window.requestAnimationFrame(() => {
-          setIsSlideVisible(true);
+          setIsSlideVisible(true); // Starta fade-in
           slideRevealFrameRef.current = null;
         });
       });
     }, 220);
   }, [activeSlideIndex, clearSlideTransition]);
 
+  // Byter slide automatiskt var 6,8 sekund.
   useEffect(() => {
     const slideTimer = window.setInterval(() => {
       changeSlide((activeSlideIndex + 1) % birthdaySlides.length);
@@ -100,6 +111,8 @@ function HeroSection() {
     return () => window.clearInterval(slideTimer);
   }, [activeSlideIndex, changeSlide]);
 
+  // Rensar slide-transition timers och animation frames när komponenten 
+  // unmountas eller när sliden byts manuellt, för att undvika minnesläckor och oönskade state-uppdateringar.
   useEffect(() => clearSlideTransition, [clearSlideTransition]);
 
   return (

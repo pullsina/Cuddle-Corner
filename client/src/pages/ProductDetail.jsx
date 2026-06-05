@@ -6,13 +6,22 @@ import { formatPrice, getPriceSummary } from "../utils/pricing";
 import "./ProductDetail.css";
 
 function ProductDetail() {
+  // Hämtar produktens id från URL:en, t.ex. /products/3
   const { id } = useParams();
+
   const { addToCart } = useCart();
+
+  // Här sparas produkten som hämtas från API:t.
   const [product, setProduct] = useState(null);
+
+  // Vilken bild som är vald i galleriet.
   const [selectedImage, setSelectedImage] = useState("");
+
+  // Laddnings- och felstatus.
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // Hämtar produktdata när id ändras.
   useEffect(() => {
     async function fetchProduct() {
       try {
@@ -26,6 +35,8 @@ function ProductDetail() {
         }
 
         const data = await response.json();
+
+        // Första bilden i galleriet (eller huvudbilden) används som startbild.
         const firstImage =
           [data.image, ...(data.gallery ?? [])].find(Boolean) ?? "";
 
@@ -42,6 +53,7 @@ function ProductDetail() {
     fetchProduct();
   }, [id]);
 
+  // Visar laddningstext medan produkten hämtas.
   if (loading) {
     return (
       <div className="product-detail-page">
@@ -50,6 +62,7 @@ function ProductDetail() {
     );
   }
 
+  // Om produkten inte hittas eller om ett fel uppstod.
   if (error || !product) {
     return (
       <div className="product-detail-page">
@@ -64,11 +77,18 @@ function ProductDetail() {
     );
   }
 
+  // Produktens features (kan saknas).
   const features = product.features ?? [];
+
+  // Skapar en lista med unika bilder från image + gallery.
   const galleryImages = [...new Set([product.image, ...(product.gallery ?? [])])].filter(
     Boolean
   );
+
+  // Bilden som visas just nu.
   const activeImage = selectedImage || galleryImages[0] || "";
+
+  // Hämtar prisinfo (rabatt, originalpris, totalpris).
   const pricing = getPriceSummary(product);
 
   return (
@@ -78,6 +98,7 @@ function ProductDetail() {
       </Link>
 
       <section className="product-detail-hero">
+        {/* Vänstra sidan: bild + galleri */}
         <div className="product-detail-media">
           <ProductMedia
             product={{ ...product, image: activeImage }}
@@ -87,6 +108,7 @@ function ProductDetail() {
             showHint
           />
 
+          {/* Galleri med små bilder om det finns fler än en */}
           {galleryImages.length > 1 && (
             <div className="detail-gallery" aria-label="Product image gallery">
               {galleryImages.map((imagePath, index) => (
@@ -111,13 +133,16 @@ function ProductDetail() {
           )}
         </div>
 
+        {/* Högra sidan: produktinfo */}
         <div className="product-detail-content">
           <p className="detail-category">{product.category}</p>
           <h1>{product.name}</h1>
+
           <p className="detail-description">
             {product.description || "A sweet plush friend ready for cuddles."}
           </p>
 
+          {/* Lagerstatus och åldersrekommendation */}
           <div className="detail-meta-row">
             <span className="detail-stock-badge">
               {product.stockStatus || "Coming soon"}
@@ -127,6 +152,7 @@ function ProductDetail() {
             </span>
           </div>
 
+          {/* Prisblock med rabatt om det finns */}
           <div className="detail-price-block">
             {pricing.hasDiscount && (
               <p className="detail-price-original">
@@ -147,6 +173,7 @@ function ProductDetail() {
             </div>
           </div>
 
+          {/* Lägg i kundvagn-knapp */}
           <button
             className="detail-add-to-cart"
             type="button"
@@ -157,6 +184,7 @@ function ProductDetail() {
         </div>
       </section>
 
+      {/* Sektion med längre beskrivning och specifikationer */}
       <section className="product-detail-grid">
         <article className="product-detail-card">
           <h2>About this plushie</h2>
@@ -190,6 +218,7 @@ function ProductDetail() {
         </article>
       </section>
 
+      {/* Features-lista om produkten har några */}
       {features.length > 0 && (
         <section className="product-detail-card detail-features">
           <h2>Why you will love it</h2>
