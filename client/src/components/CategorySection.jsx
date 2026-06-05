@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "./CategorySection.css";
 
+// En lista med alla kategorier som ska visas i karusellen.
+// Varje kategori har ett id, namn och en bild.
 const categories = [
   {
     id: 1,
@@ -41,47 +43,61 @@ const categories = [
   },
 ];
 
+// En funktion som bestämmer hur många kort som ska synas samtidigt
+// beroende på skärmens bredd.
 function getCardsPerView() {
   if (typeof window === "undefined") {
     return 4;
   }
 
   if (window.innerWidth <= 560) {
-    return 1;
+    return 1; // Mobil: visa 1 kort
   }
 
   if (window.innerWidth <= 900) {
-    return 2;
+    return 2; // Tablet: visa 2 kort
   }
 
-  return 4;
+  return 4; // Desktop: visa 4 kort
 }
 
 function CategorySection() {
+  // Hur många kort som ska visas just nu
   const [cardsPerView, setCardsPerView] = useState(getCardsPerView);
+
+  // Vilket index karusellen börjar på (för att kunna bläddra)
   const [startIndex, setStartIndex] = useState(0);
 
+  // Lyssnar på fönsterstorlek och uppdaterar karusellen när användaren ändrar storlek.
   useEffect(() => {
     function handleResize() {
       const nextCardsPerView = getCardsPerView();
       const maxStartIndex = Math.max(0, categories.length - nextCardsPerView);
 
       setCardsPerView(nextCardsPerView);
+
+      // Ser till att startIndex inte hamnar utanför listans gränser.
       setStartIndex((currentIndex) => Math.min(currentIndex, maxStartIndex));
     }
 
     window.addEventListener("resize", handleResize);
 
+    // Städa upp event listener när komponenten tas bort.
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
+  // Max hur långt man kan bläddra åt höger
   const maxStartIndex = Math.max(0, categories.length - cardsPerView);
+
+  // De kategorier som ska visas just nu i karusellen
   const visibleCategories = categories.slice(startIndex, startIndex + cardsPerView);
 
+  // Flytta karusellen ett steg åt vänster
   function handlePrevious() {
     setStartIndex((currentIndex) => Math.max(0, currentIndex - 1));
   }
 
+  // Flytta karusellen ett steg åt höger
   function handleNext() {
     setStartIndex((currentIndex) => Math.min(maxStartIndex, currentIndex + 1));
   }
@@ -94,6 +110,7 @@ function CategorySection() {
       </div>
 
       <div className="category-carousel">
+        {/* Knapp för att bläddra bakåt */}
         <button
           type="button"
           className="category-arrow"
@@ -104,11 +121,13 @@ function CategorySection() {
           <span aria-hidden="true">‹</span>
         </button>
 
+        {/* Själva karusellens synliga område */}
         <div className="category-viewport">
           <div
             className="category-grid"
             style={{ "--category-columns": visibleCategories.length }}
           >
+            {/* Renderar varje synlig kategori som en klickbar länk */}
             {visibleCategories.map((category) => (
               <Link
                 className="category-card"
@@ -128,6 +147,7 @@ function CategorySection() {
           </div>
         </div>
 
+        {/* Knapp för att bläddra framåt */}
         <button
           type="button"
           className="category-arrow"

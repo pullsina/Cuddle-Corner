@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import "./CartToast.css";
 
+// Denna komponent visar en toast-notifikation när en produkt läggs till i kundvagnen. 
+// Den använder kontexten för att hämta information om den senaste produkten som lades 
+// till och för att kunna stänga toasten.
 function CartToast() {
   const { cartToast, dismissCartToast } = useCart();
 
@@ -11,6 +14,7 @@ function CartToast() {
       return undefined;
     }
 
+    // Toasten stängs själv efter en stund, så användaren får feedback utan att flödet stoppas.
     const timeoutId = window.setTimeout(() => {
       dismissCartToast();
     }, 4000);
@@ -42,7 +46,7 @@ function CartToast() {
           onClick={dismissCartToast}
           aria-label="Close cart notification"
         >
-          ×
+          &times;
         </button>
       </div>
     </div>
