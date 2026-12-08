@@ -1,58 +1,72 @@
-# Cuddly Corner
+# Cuddle Corner
 
-## Kort beskrivning
+**Soft friends for birthdays, gifts and everyday cuddles.**
 
-Cuddle Corner är en responsiv e-handelsapplikation för mjuka plushies med birthday-tema.  
-Användaren kan:
+Cuddle Corner is a responsive e-commerce application for plush toys, designed around a warm and playful birthday theme. Visitors can explore the collection and follow a simulated shopping journey from the homepage to order confirmation.
 
-- besöka startsidan och se kampanjer och utvalda produkter
-- bläddra bland produkter och filtrera på kategori eller sökning
-- öppna en produkts detaljsida
-- lägga produkter i varukorgen
-- genomföra checkout
-- se en bekräftelsesida efter beställning
+![Cuddle Corner homepage and birthday collection](docs/screenshots/Home-hero.png)
 
-Projektet är byggt med React i frontend och `json-server` som mock-backend.
+## About the project
 
-## Teknik som används
+Cuddle Corner was developed as an individual school project during my studies at Newton. I designed the interface in Figma and built the application with React, focusing on a clear shopping flow, reusable components and a responsive user experience. A local JSON Server provides product and order data for the demonstration.
 
-- React
-- React Router
-- Vite
-- json-server
-- localStorage för varukorg, checkout-utkast och senaste order
+## Screenshots
 
-## Innan du startar projektet
+### Shop by category
 
-Du behöver ha installerat:
+The homepage combines a category carousel with featured plushies, helping visitors explore the collection.
 
-- Node.js
-- npm
+![Category carousel and featured products](docs/screenshots/Category.png)
 
-Projektet körs i två delar:
+### Product browsing
 
-1. frontend i mappen `client`
-2. backend i mappen `server`
+Visitors can search for products, filter by category, open product details and add items to the cart.
 
-## Så startar du frontend
+![Product list filtered by Wild Friends](docs/screenshots/Products.png)
 
-Öppna en terminal i projektets rotmapp och kör:
+### Shopping cart
+
+The cart lets visitors adjust quantities, remove items and review discounts, delivery and the order total before checkout.
+
+![Shopping cart and order summary](docs/screenshots/Cart.png)
+
+## Features
+
+- Responsive layout for desktop and mobile.
+- Homepage with a birthday collection carousel, categories and featured products.
+- Product search, category filtering and individual product detail pages.
+- Shopping cart with quantity controls, discounts and order totals.
+- Simulated checkout with customer details, payment selection and order confirmation.
+- Cart, checkout draft and latest order saved in browser localStorage.
+- Feedback notification when an item is added to the cart.
+
+## Tech stack
+
+- **Frontend:** React, React Router, JavaScript, CSS and Vite.
+- **State and storage:** React Context and browser localStorage.
+- **Mock backend:** JSON Server and a local `db.json` file.
+- **Design:** Figma.
+
+## Design
+
+The interface uses soft colors, rounded shapes and plush toy illustrations to create a friendly shopping experience. The design was planned in [Figma](https://www.figma.com/design/7KND47di6pnKt4qzwZsGrM/Cuddly-Corner---E-commerce-UI?node-id=0-1).
+
+## Getting started
+
+### Prerequisites
+
+Install Node.js and npm. Check that they are available in your terminal:
 
 ```bash
-cd client
-npm install
-npm run dev
+node --version
+npm --version
 ```
 
-När frontend startar visas en lokal adress i terminalen, vanligtvis:
+Clone the repository from GitHub and open its root directory. Start the backend and frontend in **two separate terminals**.
 
-```txt
-http://localhost:5173
-```
+### Start the mock backend
 
-## Så startar du backend
-
-Öppna en ny terminal i projektets rotmapp och kör:
+From the project root:
 
 ```bash
 cd server
@@ -60,200 +74,63 @@ npm install
 npm run dev
 ```
 
-Backend körs med `json-server` och startar vanligtvis på:
+Leave this terminal running. JSON Server uses port `3001` and stores products and orders in `server/db.json`.
 
-```txt
-http://localhost:3001
+- Products: http://localhost:3001/products
+- Orders: http://localhost:3001/orders
+
+### Start the frontend
+
+Open another terminal at the project root:
+
+```bash
+cd client
+npm install
+npm run dev
 ```
 
-Produkter hämtas från:
+Open the address printed by Vite, normally http://localhost:5173. Both servers must be running to browse products and place a simulated order. The frontend expects the API on port `3001`. No `.env` file is required.
 
-```txt
-http://localhost:3001/products
-```
+### Try the shopping flow
 
-Ordrar sparas till:
+Browse or search for a product, add it to the cart and proceed to checkout. Enter test details and choose Card or Swish to submit a simulated order. The order is saved in `server/db.json`; no real payment is processed.
 
-```txt
-http://localhost:3001/orders
-```
+There is no login system or test account. The My Account, Favorites and About Us pages are placeholders for future development.
 
-## Viktigt för att projektet ska fungera
+## Project structure
 
-Frontend och backend måste vara igång samtidigt.
-
-Använd alltså:
-
-- en terminal för `client`
-- en terminal för `server`
-
-## Standardanvändare / testkonto
-
-Det finns inget inloggningssystem i den här versionen av projektet.
-
-Det betyder att:
-
-- inget testkonto behövs
-- inga inloggningsuppgifter krävs
-- `My Account` är en placeholder-sida för att visa hur en riktig e-handelsapp skulle kunna byggas vidare senare
-
-Om du vill testa checkout-flödet kan du fylla i egna testuppgifter direkt i formuläret.
-
-Exempel:
-
-- Namn: `Test User`
-- Email: `test@example.com`
-- Telefon: `0701234567`
-- Betalningsmetod: `Card` eller `Swish`
-
-## Projektets mappstruktur
-
-Här är en förenklad översikt över projektet:
-
-```txt
+```text
 cuddle-corner/
-│
-├── client/                  # Frontend byggd med React + Vite
-│   ├── public/              # Statiska filer som bilder och logo
-│   └── src/
-│       ├── assets/          # Ikoner och importerade resurser
-│       ├── components/      # Återanvändbara UI-komponenter
-│       ├── context/         # Global state, - CartContext
-│       ├── pages/           # Sidkomponenter
-│       ├── utils/           # Hjälpfunktioner, - pricing och storage
-│       ├── App.jsx          # Appens huvudstruktur och routes
-│       └── main.jsx         # Appens startpunkt
-│
-├── server/                  # Mock-backend
-│   ├── db.json              # Produktdata och ordrar
-│   └── package.json         # Backend-scripts och beroenden
-│
-├── docs/                    # Dokumentation - figma-länk
-└── README.md                # Projektbeskrivning och startinstruktioner
+  client/                  React and Vite frontend
+    public/                Product images, logos and other static assets
+    src/
+      assets/              Imported icons and assets
+      components/          Reusable interface components
+      context/             Shared cart state
+      pages/               Application pages
+      utils/               Pricing and localStorage helpers
+      App.jsx              Routes and shared layout
+      main.jsx             Application entry point
+  server/
+    db.json                Products and simulated orders
+    package.json           JSON Server dependency and start script
+  docs/                    Design documentation and screenshots
+  README.md
 ```
 
-## Kort förklaring av viktiga mappar i frontend
+## How it works
 
-### `components`
+The frontend requests products from `GET /products` and individual products from `GET /products/:id`. Category filtering and search are performed in the frontend after products have been loaded. Checkout sends an order to `POST /orders`.
 
-Innehåller återanvändbara komponenter som till exempel:
+`CartContext` shares cart contents and totals across the application. Pricing helpers keep the birthday discount consistent throughout the shopping flow. Browser localStorage keeps the cart and checkout draft available after a refresh.
 
-- `Header`
-- `Footer`
-- `HeroSection`
-- `ProductCard`
-- `CategorySection`
+## Future improvements
 
-### `pages`
+- Add working accounts and saved favorites.
+- Replace the mock backend with a production backend and database.
+- Add automated tests and improve accessibility.
+- Add real payment integration and server-side validation for a production version.
 
-Innehåller appens olika sidor:
+## Troubleshooting
 
-- `Home`
-- `Products`
-- `ProductDetail`
-- `Cart`
-- `Checkout`
-- `Confirmation`
-
-### `context`
-
-Innehåller global state.
-
-I det här projektet används:
-
-- `CartContext` för varukorgens innehåll, antal produkter och totalsummor
-
-### `utils`
-
-Innehåller små hjälpfunktioner som används på flera ställen.
-
-Exempel:
-
-- `pricing.js` för rabatt- och prislogik
-- `storage.js` för localStorage
-
-## Hur användarflödet fungerar
-
-Ett vanligt testflöde i appen är:
-
-1. Gå till startsidan
-2. Klicka vidare till produkter
-3. Filtrera eller sök efter en plushie
-4. Öppna produktdetaljer
-5. Lägg till i varukorg
-6. Gå till checkout
-7. Fyll i formuläret och genomför ordern
-8. Se bekräftelsesidan
-
-## Om API-anrop i projektet
-
-Projektet använder en lokal mock-backend via `json-server`.
-
-Exempel på API-anrop:
-
-- `GET /products` för att hämta alla produkter
-- `GET /products/:id` för att hämta en specifik produkt
-- `POST /orders` för att spara en beställning
-
-Filtrering sker i frontend efter att produktdatan har hämtats.
-
-## localStorage i projektet
-
-Projektet använder `localStorage` för att förbättra användarupplevelsen.
-
-Det används för att spara:
-
-- varukorgen
-- checkout-formulärets utkast
-- senaste ordern
-
-Det gör att viktig information inte försvinner direkt vid refresh.
-
-## .env-fil
-
-Den här versionen av projektet använder ingen `.env`-fil.
-
-Det betyder att:
-
-- inga miljövariabler krävs för att starta appen
-- inga API-nycklar eller databasuppgifter behöver fyllas i
-
-## MongoDB Atlas
-
-Det här projektet använder inte MongoDB Atlas.
-
-Istället används:
-
-- `json-server`
-- lokal filbaserad data i `server/db.json`
-
-Det behövs alltså ingen Network Access-inställning i Atlas för att köra just det här projektet.
-
-## Felsökning
-
-### Om port 3001 redan används
-
-Om backend inte startar och du får felmeddelandet `EADDRINUSE`, betyder det att port `3001` redan används av en annan process.
-
-Du kan då:
-
-- stänga den gamla processen
-- eller starta om terminalen och köra backend igen
-
-### Om produkter inte visas
-
-Kontrollera att:
-
-- backend verkligen körs på `localhost:3001`
-- frontend verkligen körs på `localhost:5173`
-- båda terminalerna är igång samtidigt
-
-## Förslag på hur projektet testas
-
-1. Starta backend
-2. Starta frontend
-3. Öppna startsidan
-4. Kontrollera att produkter hämtas korrekt
-5. Lägg till produkter i varukorgen
-6. Testa checkout
-7. Kontrollera att ordern sparas i `db.json`
+If products do not appear, check that JSON Server is running at http://localhost:3001/products and that the frontend is running in a separate terminal. If you see `EADDRINUSE`, port `3001` is already in use; stop the process using it or use the existing server if it is this project's JSON Server.
